@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products?sortBy=unknown"
+method: GET
+queryParams:
+  sortBy: unknown
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });
+      pm.test('reports sortBy validation error', function () {
+          const body = pm.response.json();
+          pm.expect(body.fieldErrors.some(function (error) { return error.field === 'sortBy'; })).to.eql(true);
+      });
+    language: text/javascript
+order: 15000

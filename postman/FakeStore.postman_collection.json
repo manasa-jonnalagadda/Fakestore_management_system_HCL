@@ -1,0 +1,506 @@
+{
+  "info": {
+    "_postman_id": "36ed845f-c8ad-4b79-9a9b-0f47ad060035",
+    "name": "FakeStore Product Management System",
+    "description": "CRUD, validation, pagination, sorting, and public FakeStore API checks for the Spring Boot application.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('returns product and Location header', function () {",
+              "    const product = pm.response.json();",
+              "    pm.expect(product).to.have.property('id');",
+              "    pm.expect(product.title).to.eql('Postman desk lamp');",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/api/products/' + product.id);",
+              "    if (pm.response.code === 201 && product.id !== undefined) {",
+              "        pm.collectionVariables.set('productId', product.id);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman desk lamp\",\n  \"price\": 24.50,\n  \"description\": \"A useful desk lamp created by Postman\",\n  \"category\": \"home\",\n  \"image\": \"https://example.test/lamp.png\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Get all products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns stable page metadata', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.products).to.be.an('array');",
+              "    pm.expect(body).to.have.property('pageNumber');",
+              "    pm.expect(body).to.have.property('pageSize');",
+              "    pm.expect(body).to.have.property('totalElements');",
+              "    pm.expect(body).to.have.property('totalPages');",
+              "    pm.expect(body).to.have.property('lastPage');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Get product by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns the created product', function () {",
+              "    const product = pm.response.json();",
+              "    pm.expect(product.id).to.eql(Number(pm.collectionVariables.get('productId')));",
+              "    pm.expect(product).to.have.property('title');",
+              "    pm.expect(product).to.have.property('price');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Update product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns updated product', function () {",
+              "    const product = pm.response.json();",
+              "    pm.expect(product.title).to.eql('Updated Postman desk lamp');",
+              "    pm.expect(product.price).to.eql(29.99);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Postman desk lamp\",\n  \"price\": 29.99,\n  \"description\": \"An updated useful desk lamp from Postman\",\n  \"category\": \"home\",\n  \"image\": \"https://example.test/lamp-updated.png\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Delete product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "    pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Product not found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 404 Not Found', function () { pm.response.to.have.status(404); });",
+              "pm.test('returns consistent error body', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(404);",
+              "    pm.expect(body.path).to.include('/api/products/');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Validation - empty title",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports title validation error', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'title'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"price\": 10.00,\n  \"description\": \"A valid product description\",\n  \"category\": \"home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Validation - negative price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports price validation error', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'price'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Valid lamp\",\n  \"price\": -1.00,\n  \"description\": \"A valid product description\",\n  \"category\": \"home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Validation - missing price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports missing price', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'price'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Valid lamp\",\n  \"description\": \"A valid product description\",\n  \"category\": \"home\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Malformed JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('returns consistent error body', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(400);",
+              "    pm.expect(body.path).to.eql('/api/products');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"title\": ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Pagination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns requested page metadata', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.pageNumber).to.eql(0);",
+              "    pm.expect(body.pageSize).to.eql(5);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?page=0&size=5"
+      }
+    },
+    {
+      "name": "Sorting",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns sorted page response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.products).to.be.an('array');",
+              "    pm.expect(body.pageSize).to.eql(10);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?page=0&size=10&sortBy=price&direction=asc"
+      }
+    },
+    {
+      "name": "Invalid pagination - negative page",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports page validation error', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'page'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?page=-1"
+      }
+    },
+    {
+      "name": "Invalid pagination - size above limit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports size validation error', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'size'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?size=101"
+      }
+    },
+    {
+      "name": "Invalid sorting field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });",
+              "pm.test('reports sortBy validation error', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.fieldErrors.some(function (error) { return error.field === 'sortBy'; })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?sortBy=unknown"
+      }
+    },
+    {
+      "name": "External FakeStore - get products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns external products with rating data', function () {",
+              "    const products = pm.response.json();",
+              "    pm.expect(products).to.be.an('array');",
+              "    if (products.length > 0) {",
+              "        pm.expect(products[0]).to.have.property('rating');",
+              "        pm.expect(products[0].rating).to.have.property('rate');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/fakestore/products"
+      }
+    },
+    {
+      "name": "External FakeStore - get product by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns external product with rating', function () {",
+              "    const product = pm.response.json();",
+              "    pm.expect(product).to.have.property('id');",
+              "    pm.expect(product.rating).to.have.property('rate');",
+              "    pm.expect(product.rating).to.have.property('count');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/fakestore/products/1"
+      }
+    }
+  ]
+}

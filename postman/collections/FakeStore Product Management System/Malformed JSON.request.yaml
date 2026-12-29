@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{ "title": '
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });
+      pm.test('returns consistent error body', function () {
+          const body = pm.response.json();
+          pm.expect(body.status).to.eql(400);
+          pm.expect(body.path).to.eql('/api/products');
+      });
+    language: text/javascript
+order: 10000

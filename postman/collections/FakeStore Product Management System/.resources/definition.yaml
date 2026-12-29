@@ -1,0 +1,5 @@
+$kind: collection
+description: CRUD, validation, pagination, sorting, and public FakeStore API checks for the Spring Boot application.
+variables:
+  baseUrl: http://localhost:8080
+  productId: "1"

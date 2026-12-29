@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman desk lamp",
+      "price": 24.50,
+      "description": "A useful desk lamp created by Postman",
+      "category": "home",
+      "image": "https://example.test/lamp.png"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 201 Created', function () { pm.response.to.have.status(201); });
+      pm.test('returns product and Location header', function () {
+          const product = pm.response.json();
+          pm.expect(product).to.have.property('id');
+          pm.expect(product.title).to.eql('Postman desk lamp');
+          pm.expect(pm.response.headers.get('Location')).to.include('/api/products/' + product.id);
+          pm.collectionVariables.set('productId', product.id);
+      });
+    language: text/javascript
+order: 1000

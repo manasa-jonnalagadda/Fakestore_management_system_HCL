@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products?page=-1"
+method: GET
+queryParams:
+  page: "-1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });
+      pm.test('reports page validation error', function () {
+          const body = pm.response.json();
+          pm.expect(body.fieldErrors.some(function (error) { return error.field === 'page'; })).to.eql(true);
+      });
+    language: text/javascript
+order: 13000

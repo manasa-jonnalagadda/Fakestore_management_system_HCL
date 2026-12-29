@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products?page=0&size=10&sortBy=price&direction=asc"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 200 OK', function () { pm.response.to.have.status(200); });
+      pm.test('returns sorted page response', function () {
+          const body = pm.response.json();
+          pm.expect(body.products).to.be.an('array');
+          pm.expect(body.pageSize).to.eql(10);
+      });
+    language: text/javascript
+order: 12000

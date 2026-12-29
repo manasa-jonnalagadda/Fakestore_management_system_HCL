@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Valid lamp",
+      "description": "A valid product description",
+      "category": "home"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 400 Bad Request', function () { pm.response.to.have.status(400); });
+      pm.test('reports missing price', function () {
+          const body = pm.response.json();
+          pm.expect(body.fieldErrors.some(function (error) { return error.field === 'price'; })).to.eql(true);
+      });
+    language: text/javascript
+order: 9000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products/{{productId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns 204 No Content', function () {
+          pm.response.to.have.status(204);
+          pm.expect(pm.response.text()).to.eql('');
+      });
+    language: text/javascript
+order: 5000
